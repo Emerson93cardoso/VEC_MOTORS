@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEC Motors | Catálogo</title>
+<link rel="stylesheet" href="style.css">
+<header><strong>VEC <em>MOTORS</em></strong><nav><button data-do="advisor">Consultor</button><button data-do="compare" id="compare">Comparar</button><button data-do="garage">Garagem</button><button data-do="account" id="account">Entrar</button><button class="primary" data-do="sell">Anunciar +</button></nav></header>
+<main>
+  <small>COMPRA  ·  VENDA  ·  TROCA</small>
+  <h1>Encontre seu próximo carro<em>.</em></h1>
+  <form>
+    <input type="search" placeholder="Buscar marca ou modelo" aria-label="Marca ou modelo">
+    <select aria-label="Categoria"><option value="">Todas as categorias</option><option>SUV</option><option>Sedã</option><option>Hatch</option><option>Picape</option><option>Outro</option></select>
+    <select aria-label="Ordenar"><option value="0">Destaques</option><option value="1">Menor preço</option><option value="-1">Maior preço</option></select>
+    <input id="limit" type="number" min="0" placeholder="Preço máximo (R$)" aria-label="Preço máximo"><button type="reset">Limpar filtros</button>
+  </form>
+  <nav><button id="saved" data-do="saved"></button><button data-do="swap" id="swap">Aceita troca</button><button data-do="alert">Criar alerta</button><button data-do="finance">Simular financiamento</button></nav>
+  <div id="notice"></div>
+  <p role="status"></p>
+  <section></section>
+</main>
+<dialog aria-label="VEC Motors"><button aria-label="Fechar">×</button><div></div></dialog>
+<script src="catalog.js"></script>
+</html>

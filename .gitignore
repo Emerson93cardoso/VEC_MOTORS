@@ -4,3 +4,6 @@ build/
 .gradle/
 .env
 *.tsbuildinfo
+
+*.sqlite3*
+__pycache__/
