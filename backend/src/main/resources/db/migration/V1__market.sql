@@ -1,0 +1,11 @@
+create table users(id uuid primary key default gen_random_uuid(), email text unique not null, password text not null, admin boolean default false);
+create table listings(id uuid primary key default gen_random_uuid(), owner uuid references users not null, model text not null, year int, km int check(km>=0), city text, body text, fuel text, gearbox text, description text, price numeric(14,2) check(price>0), reference numeric(14,2), status text default 'PENDING_REVIEW', created timestamptz default now());
+create index catalog on listings(status,price,year);
+create index location on listings(city,km);
+create table images(id uuid primary key default gen_random_uuid(), listing uuid references listings, data bytea);
+create table favorites(account uuid references users,listing uuid references listings, primary key(account,listing));
+create table offers(id uuid primary key, listing uuid references listings, buyer uuid references users, amount numeric(14,2) check(amount>0), status text default 'PENDING', created timestamptz default now());
+create unique index accepted on offers(listing) where status='ACCEPTED';
+create table history(listing uuid references listings,price numeric(14,2), created timestamptz default now());
+create table alerts(account uuid references users,listing uuid references listings,target numeric(14,2), primary key(account,listing));
+create table notifications(account uuid references users, message text,created timestamptz default now());

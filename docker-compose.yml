@@ -1,0 +1,32 @@
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - vecdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 4s
+      retries: 20
+      timeout: 3s
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://database:5432/postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD in .env}
+      SPRING_PROFILES_ACTIVE: demo
+      SECURE_COOKIE: "false"
+    ports: ["127.0.0.1:18080:8080"]
+    depends_on:
+      database:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    environment:
+      API_URL: http://backend:8080
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [backend]
+volumes:
+  vecdata:
