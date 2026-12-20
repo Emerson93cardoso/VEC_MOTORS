@@ -1,0 +1,2 @@
+# Security
+Local only. The demo uses Spring Security sessions, CSRF, BCrypt, owner predicates and an admin role. Compose binds to loopback and uses HTTP locally. Secure cookies default on outside demo Compose. JPEGs are decoded, bounded and re-encoded. Never enable demo users on a public instance. Public readiness requires throttling, account recovery, auditing, retention and deletion rules, protected object storage, dependency review and HTTPS.
