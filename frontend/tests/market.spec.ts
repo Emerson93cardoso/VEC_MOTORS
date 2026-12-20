@@ -51,7 +51,21 @@ test("moderation, ownership, idempotency and competing offers", async ({
     ).toBe(204);
     const headers = await token();
     return (path: string, data = {}) =>
-      session.post("/api/" + path, { headers, data });
+      session.post(
+        "/api/" + path,
+        path.startsWith("photos/")
+          ? {
+              headers,
+              multipart: {
+                file: {
+                  name: "car.jpg",
+                  mimeType: "image/jpeg",
+                  buffer: require("node:fs").readFileSync("public/road.jpg"),
+                },
+              },
+            }
+          : { headers, data },
+      );
   };
   const seller = await login("seller"),
     buyer = await login("buyer"),
@@ -68,6 +82,8 @@ test("moderation, ownership, idempotency and competing offers", async ({
   });
   expect(car.ok()).toBeTruthy();
   const id = await car.json();
+  expect((await buyer("photos/" + id)).status()).toBe(409);
+  expect((await seller("photos/" + id)).ok()).toBeTruthy();
   expect((await seller("submit/" + id)).ok()).toBeTruthy();
   expect((await buyer("admin/" + id + "?accept=true")).status()).toBe(403);
   expect((await admin("admin/" + id + "?accept=true")).ok()).toBeTruthy();

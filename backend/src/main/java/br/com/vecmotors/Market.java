@@ -72,7 +72,7 @@ public class Market {
   }
 
   static final String SELECT =
-      "select l.*, (select id from images where listing=l.id order by id limit 1) photo from"
+      "select l.*, (select id from images where listing=l.id order by id limit 1) photo, (select string_agg(id::text,',' order by id) from images where listing=l.id) gallery from"
           + " listings l ";
 
   @GetMapping("/catalog")

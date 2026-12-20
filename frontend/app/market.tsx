@@ -24,6 +24,7 @@ type Car = {
   gearbox: string;
   description: string;
   photo?: string;
+  gallery?: string;
   status: string;
 };
 type Account = { id?: string; token: string; admin: boolean; email: string };
@@ -65,6 +66,30 @@ const label: Record<string, string> = {
   ACCEPTED: "Aceito",
   PAUSED: "Pausado",
 };
+function Gallery({ car }: { car: Car }) {
+  const [index, setIndex] = useState(0);
+  const pictures = car.gallery?.split(",") || [];
+  return (
+    <>
+      <Picture c={{ ...car, photo: pictures[index] || car.photo }} />
+      {pictures.length > 1 && (
+        <div className="row">
+          {pictures.map((id, i) => (
+            <button
+              type="button"
+              key={id}
+              className={index === i ? "primary" : ""}
+              onClick={() => setIndex(i)}
+              aria-pressed={i === index}
+            >
+              Foto {i + 1}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 function Picture({ c }: { c: Car }) {
   if (c.photo)
     return (
@@ -614,6 +639,17 @@ export default function Market({ initial }: { initial: Car[] }) {
         {view === "Anunciar" && (
           <form
             onSubmit={form(async (d, f) => {
+              const photos = f.getAll("photo");
+              if (
+                photos.length > 15 ||
+                photos.some(
+                  (x) =>
+                    x instanceof File &&
+                    x.size &&
+                    (x.size > 4194304 || x.type !== "image/jpeg"),
+                )
+              )
+                throw Error("Escolha até 15 arquivos JPEG de até 4 MB cada.");
               const id = await api("cars", { ...d, photo: undefined });
               for (const file of f.getAll("photo"))
                 if (file instanceof File && file.size) {
@@ -621,7 +657,7 @@ export default function Market({ initial }: { initial: Car[] }) {
                   upload.set("file", file);
                   await api("photos/" + id, upload);
                 }
-              await api("submit/" + id, {});
+              if (!d.draft) await api("submit/" + id, {});
             })}
           >
             {field("model", "Marca, modelo e versão")}
@@ -637,7 +673,10 @@ export default function Market({ initial }: { initial: Car[] }) {
               Até 15 fotos JPEG de até 4 MB
               <input type="file" multiple accept="image/jpeg" name="photo" />
             </label>
-            <button className="primary">Enviar para revisão</button>
+            <label>
+              <input type="checkbox" name="draft" /> Salvar como rascunho
+            </label>
+            <button className="primary">Salvar anúncio</button>
           </form>
         )}
         {view === "Minha conta" && (
@@ -715,7 +754,7 @@ export default function Market({ initial }: { initial: Car[] }) {
         )}
         {s && view === "Detalhes" && (
           <>
-            <Picture c={s} />
+            <Gallery car={s} key={s.id} />
             <h2>{s.model}</h2>
             <strong>{cash(s.price)}</strong>
             <p>
