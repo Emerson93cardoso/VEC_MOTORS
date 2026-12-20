@@ -247,6 +247,10 @@ export default function Market({ initial }: { initial: Car[] }) {
       run(() => fn(Object.fromEntries(f) as Record<string, string>, f), finish);
     };
   }
+  const [matches, setMatches] =
+    useState<
+      { id: string; score: number; monthly: number; reason: string }[]
+    >();
   const q = filters;
   const results = cars
     .filter(
@@ -304,6 +308,14 @@ export default function Market({ initial }: { initial: Car[] }) {
           VEC<span>motors</span>
         </a>
         <nav>
+          <button
+            onClick={() => {
+              setMatches(undefined);
+              open("Meu carro ideal");
+            }}
+          >
+            Meu carro ideal
+          </button>
           <a href="#cars" onClick={() => favs(false)}>
             Comprar
           </a>
@@ -501,6 +513,58 @@ export default function Market({ initial }: { initial: Car[] }) {
           <X />
         </button>
         <h2>{view}</h2>
+        {view === "Meu carro ideal" && (
+          <>
+            <p>
+              Compare os anúncios ativos pelo desembolso mensal. O custo de uso
+              informado vale para todos os carros. Ajuste a estimativa por
+              veículo em Detalhes.
+            </p>
+            <form
+              onChange={() => setMatches(undefined)}
+              onSubmit={form(
+                async (d) => setMatches(await api("match", d)),
+                false,
+              )}
+            >
+              {field("budget", "Limite mensal (R$)", "number", 3500)}
+              {field("down", "Entrada disponível", "number", 30000)}
+              {field("rate", "Juros mensais (%)", "number", 1.5)}
+              {field("months", "Prazo em meses", "number", 48)}
+              {field("running", "Uso mensal estimado (R$)", "number", 1100)}
+              <label>
+                Carroceria preferida
+                <select name="preference">
+                  <option value="">Qualquer</option>
+                  {["SUV", "Sedan", "Hatch", "Picape"].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <button className="primary">Encontrar veículos</button>
+            </form>
+            {matches && (
+              <p role="status">{matches.length} opções dentro do orçamento</p>
+            )}
+            {matches?.map((m) => {
+              const car = cars.find((c) => c.id === m.id);
+              return (
+                car && (
+                  <section key={m.id}>
+                    <strong>
+                      {car.model} · {m.score}/100
+                    </strong>
+                    <p>{cash(m.monthly)} por mês</p>
+                    <p>{m.reason}</p>
+                    <button onClick={() => open("Detalhes", car)}>
+                      Ver detalhes
+                    </button>
+                  </section>
+                )
+              );
+            })}
+          </>
+        )}
         {msg && <p role="alert">{msg}</p>}
         {(view === "Entrar" || view === "Criar conta") && (
           <form
