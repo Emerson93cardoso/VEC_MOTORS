@@ -4,3 +4,5 @@ build/
 .gradle/
 .env
 *.tsbuildinfo
+test-results/
+next-env.d.ts
